@@ -156,7 +156,11 @@
             </tr>
             <tr>
                 <td><strong>Tanggal</strong></td>
-                <td>: {{ date('d-m-Y H:i', strtotime($penjualan->tanggalpenjualan)) }}</td>
+                <td>
+                    : {{ \Carbon\Carbon::parse($penjualan->created_at)
+                        ->timezone('Asia/Jakarta')
+                        ->format('d-m-Y H:i') }}
+                </td>
             </tr>
             <tr>
                 <td><strong>Pembeli</strong></td>

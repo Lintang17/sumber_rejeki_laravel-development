@@ -243,7 +243,9 @@
                 <td style="width: 100px;">Tanggal</td>
                 <td style="width: 15px;">:</td>
                 <td>
-                    {{ date('d-m-Y', strtotime($penjualan->tanggalpenjualan)) }}
+                    {{ \Carbon\Carbon::parse($penjualan->created_at)
+                        ->timezone('Asia/Jakarta')
+                        ->format('d-m-Y H:i') }}
                 </td>
             </tr>
             <tr>

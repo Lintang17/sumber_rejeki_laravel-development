@@ -205,7 +205,10 @@ public function penjualansimpan(Request $request)
             'dp' => $dp,
             'bayar' => $bayar,
             'kembali' => 0,
-            'tanggalpenjualan' => $request->tanggalpenjualan,
+            'tanggalpenjualan' => \Carbon\Carbon::parse(
+                $request->tanggalpenjualan,
+                'Asia/Jakarta'
+            )->setTimeFrom(now('Asia/Jakarta'))->format('Y-m-d H:i:s'),
             'statuspengiriman' => 'Menunggu Konfirmasi',
             'statuspembayaran' => $dp > 0 ? 'DP' : 'Lunas',
             'metodepembayaran' => $request->metodepembayaran,
