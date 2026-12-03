@@ -28,65 +28,114 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OwnerController extends Controller
 {
-    public function dashboard()
-    {
-        $data['jumlahproduk'] = ProduksiModel::count();
-        $data['totalstokopname'] = StokOpnameModel::whereHas('showroom.produksi')->count();
-        // Total Pemasukan Penjualan Bulan Ini
-        $penjualanBulanIni = PenjualanModel::whereMonth('tanggalpenjualan', now()->month)
-            ->whereYear('tanggalpenjualan', now()->year)
-            ->get(['bayar', 'kembali']);
+    
+public function dashboard(Request $request)
+{
+    $tahunSekarang = now()->year;
+    $request->validate([
+        'produksi_bulan' => 'nullable|integer|min:1|max:12',
+        'produksi_tahun' => 'nullable|integer|min:2024|max:' . ($tahunSekarang + 5),
 
-        $data['totalpenjualan'] = $penjualanBulanIni->sum(function ($item) {
-            $bayar = max(0, (float) ($item->bayar ?? 0));
-            $kembali = max(0, (float) ($item->kembali ?? 0));
+        'opname_bulan' => 'nullable|integer|min:1|max:12',
+        'opname_tahun' => 'nullable|integer|min:2024|max:' . ($tahunSekarang + 5),
 
-            return max(0, $bayar - $kembali);
-        });
-        // Total Pemasukan PO Bulan Ini
-        $poBulanIni = Po::with('detail')
-            ->whereMonth('created_at', date('m'))
-            ->whereYear('created_at', date('Y'))
-            ->get();
-            
-        $data['totalpemasukanpo'] = $poBulanIni->sum(function ($po) {
-            if ($po->status_pembayaran === 'DP') {
-                return (int) ($po->dp ?? 0);
-            }
-            if ($po->status_pembayaran === 'Lunas') {
-                return $po->detail->sum(function ($detail) {
-                    return (int) $detail->qty * (int) $detail->harga_jual;
-                });
-            }
+        'penjualan_bulan' => 'nullable|integer|min:1|max:12',
+        'penjualan_tahun' => 'nullable|integer|min:2024|max:' . ($tahunSekarang + 5),
 
-            return 0;
-        });
+        'po_bulan' => 'nullable|integer|min:1|max:12',
+        'po_tahun' => 'nullable|integer|min:2024|max:' . ($tahunSekarang + 5),
+    ]);
 
-        $data['poBaru'] = Po::whereIn('status', [
-                'Pending',
-                'Disetujui',
-                'Diproses',
-                'Diambil',
-                'Dikirim',
-                'Selesai'
-            ])
-            ->orderByRaw("
-                CASE
-                    WHEN status = 'Pending' THEN 1
-                    WHEN status = 'Disetujui' THEN 2
-                    WHEN status = 'Diproses' THEN 3
-                    WHEN status = 'Diambil' THEN 4
-                    WHEN status = 'Dikirim' THEN 5
-                    WHEN status = 'Selesai' THEN 6
-                    ELSE 7
-                END
-            ")
-            ->latest()
-            ->limit(7)
-            ->get();
-
-        return view('owner.dashboard', $data);
+    $filters = [];
+    foreach (['produksi', 'opname', 'penjualan', 'po'] as $jenis) {
+        $filters[$jenis . '_bulan'] = (int) $request->input(
+            $jenis . '_bulan',
+            now()->month
+        );
+        $filters[$jenis . '_tahun'] = (int) $request->input(
+            $jenis . '_tahun',
+            now()->year
+        );
     }
+
+    // DATA BARANG PRODUKSI
+    $data['jumlahproduk'] = ProduksiModel::whereMonth(
+        'tanggalproduksi',
+        $filters['produksi_bulan']
+    )
+        ->whereYear('tanggalproduksi', $filters['produksi_tahun'])
+        ->count();
+
+    // STOCK OPNAME
+    $data['totalstokopname'] = StokOpnameModel::whereHas('showroom.produksi')
+        ->whereMonth('tanggal_opname', $filters['opname_bulan'])
+        ->whereYear('tanggal_opname', $filters['opname_tahun'])
+        ->count();
+
+    // PEMASUKAN PENJUALAN
+    $penjualanBulan = PenjualanModel::whereMonth(
+        'tanggalpenjualan',
+        $filters['penjualan_bulan']
+    )
+        ->whereYear('tanggalpenjualan', $filters['penjualan_tahun'])
+        ->get(['bayar', 'kembali']);
+
+    $data['totalpenjualan'] = $penjualanBulan->sum(function ($item) {
+        $bayar = max(0, (float) ($item->bayar ?? 0));
+        $kembali = max(0, (float) ($item->kembali ?? 0));
+
+        return max(0, $bayar - $kembali);
+    });
+
+    // PEMASUKAN PO
+    $poBulan = Po::with('detail')
+        ->whereMonth('created_at', $filters['po_bulan'])
+        ->whereYear('created_at', $filters['po_tahun'])
+        ->get();
+
+    $data['totalpemasukanpo'] = $poBulan->sum(function ($po) {
+        if ($po->status_pembayaran === 'DP') {
+            return (int) ($po->dp ?? 0);
+        }
+        if ($po->status_pembayaran === 'Lunas') {
+            return $po->detail->sum(function ($detail) {
+                return (int) $detail->qty * (int) $detail->harga_jual;
+            });
+        }
+
+        return 0;
+    });
+
+    // Notifikasi PO terbaru
+    $data['poBaru'] = Po::whereIn('status', [
+            'Pending',
+            'Disetujui',
+            'Diproses',
+            'Diambil',
+            'Dikirim',
+            'Selesai'
+        ])
+        ->orderByRaw("
+            CASE
+                WHEN status = 'Pending' THEN 1
+                WHEN status = 'Disetujui' THEN 2
+                WHEN status = 'Diproses' THEN 3
+                WHEN status = 'Diambil' THEN 4
+                WHEN status = 'Dikirim' THEN 5
+                WHEN status = 'Selesai' THEN 6
+                ELSE 7
+            END
+        ")
+        ->latest()
+        ->limit(7)
+        ->get();
+
+    $data['filters'] = $filters;
+
+    $data['daftarTahun'] = range(2024, $tahunSekarang + 5);
+
+    return view('owner.dashboard', $data);
+}
     
     public function produksidaftar()
 {
