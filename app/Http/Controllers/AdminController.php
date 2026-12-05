@@ -33,12 +33,65 @@ class AdminController extends Controller
 
         return base_path('../public_html/assets/foto/po');
     }
-
-    public function dashboard()
+    
+    public function dashboard(Request $request)
     {
-        $data['jumlahbarangshowroom'] = ShowroomModel::count();
-        $data['jumlahproduk'] = ProduksiModel::count();
-        $data['menungguKonfirmasi'] = PenjualanModel::where('statuspengiriman','Menunggu Konfirmasi')->distinct('notajual')->count('notajual');
+        $tahunSekarang = now()->year;
+
+        // Validasi filter
+        $request->validate([
+            'showroom_bulan' => 'nullable|integer|min:1|max:12',
+            'showroom_tahun' => 'nullable|integer|min:2024|max:' . ($tahunSekarang + 5),
+
+            'produksi_bulan' => 'nullable|integer|min:1|max:12',
+            'produksi_tahun' => 'nullable|integer|min:2024|max:' . ($tahunSekarang + 5),
+
+            'konfirmasi_bulan' => 'nullable|integer|min:1|max:12',
+            'konfirmasi_tahun' => 'nullable|integer|min:2024|max:' . ($tahunSekarang + 5),
+        ]);
+
+        $filters = [];
+        foreach (['showroom', 'produksi', 'konfirmasi'] as $jenis) {
+            $filters[$jenis . '_bulan'] = (int) $request->input(
+                $jenis . '_bulan',
+                now()->month
+            );
+
+            $filters[$jenis . '_tahun'] = (int) $request->input(
+                $jenis . '_tahun',
+                now()->year
+            );
+        }
+
+        $data['jumlahbarangshowroom'] = ShowroomModel::whereMonth(
+            'tanggalmasuk',
+            $filters['showroom_bulan']
+        )
+            ->whereYear('tanggalmasuk', $filters['showroom_tahun'])
+            ->count();
+
+        $data['jumlahproduk'] = ProduksiModel::whereMonth(
+            'tanggalproduksi',
+            $filters['produksi_bulan']
+        )
+            ->whereYear('tanggalproduksi', $filters['produksi_tahun'])
+            ->count();
+
+        $data['menungguKonfirmasi'] = PenjualanModel::where(
+            'statuspengiriman',
+            'Menunggu Konfirmasi'
+        )
+            ->whereMonth(
+                'tanggalpenjualan',
+                $filters['konfirmasi_bulan']
+            )
+            ->whereYear(
+                'tanggalpenjualan',
+                $filters['konfirmasi_tahun']
+            )
+            ->distinct()
+            ->count('notajual');
+
         $data['poBaru'] = Po::whereIn('status', [
                 'Pending',
                 'Disetujui',
@@ -62,30 +115,8 @@ class AdminController extends Controller
             ->limit(7)
             ->get();
 
-        //$bulanIni = date('m');
-        //$tahunIni = date('Y');
-        //$tanggalHariIni = date('Y-m-d');
-
-        // Hitung total produk (jumlah row) di tabel ProdukModel
-        //$data['jumlahproduk'] = ProdukModel::count();
-
-        // Bulanan
-        // Hitung total pembelian bulan ini
-        //$data['totalpembelian'] = PembelianModel::whereMonth('tanggalpembelian', $bulanIni)
-            //->whereYear('tanggalpembelian', $tahunIni)
-            //->sum('grandtotal');
-
-        // Hitung total penjualan bulan ini
-        //$data['totalpenjualan'] = PenjualanModel::whereMonth('tanggalpenjualan', $bulanIni)
-            //->whereYear('tanggalpenjualan', $tahunIni)
-            //->sum('grandtotal');
-        
-        // Harian
-        // $data['totalpembelianhariini'] = PembelianModel::whereDate('tanggalpembelian', $tanggalHariIni)
-        //->sum('grandtotal');
-
-        //$data['totalpenjualanhariini'] = PenjualanModel::whereDate('tanggalpenjualan', $tanggalHariIni)
-        //->sum('grandtotal');
+        $data['filters'] = $filters;
+        $data['daftarTahun'] = range(2024, $tahunSekarang + 5);
 
         return view('admin.dashboard', $data);
     }

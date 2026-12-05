@@ -26,18 +26,64 @@ use Illuminate\Support\Facades\Storage;
 
 class GudangController extends Controller
 {
-    public function dashboard()
+    public function dashboard(Request $request)
     {
-        $data['jumlahproduk'] = ProduksiModel::count();
-        $data['totalstokopname'] = StokOpnameModel::whereHas('showroom.produksi')->count();
-        $data['menungguKonfirmasi'] = PenjualanModel::where('statuspengiriman','Menunggu Konfirmasi')->distinct('notajual')->count('notajual');
-        $data['poBaru'] = Po::whereIn('status', [
+        $request->validate([
+            'produksi_bulan' => 'nullable|integer|between:1,12',
+            'produksi_tahun' => 'nullable|integer|between:2024,2100',
+
+            'opname_bulan' => 'nullable|integer|between:1,12',
+            'opname_tahun' => 'nullable|integer|between:2024,2100',
+
+            'penjualan_bulan' => 'nullable|integer|between:1,12',
+            'penjualan_tahun' => 'nullable|integer|between:2024,2100',
+
+            'po_bulan' => 'nullable|integer|between:1,12',
+            'po_tahun' => 'nullable|integer|between:2024,2100',
+        ]);
+
+        $filters = [];
+        foreach (['produksi', 'opname', 'penjualan', 'po'] as $jenis) {
+            $bulanKey = $jenis . '_bulan';
+            $tahunKey = $jenis . '_tahun';
+            $filters[$bulanKey] = (int) (
+                $request->input($bulanKey)
+                ?? session('gudang_dashboard_filters.' . $bulanKey, now()->month)
+            );
+            $filters[$tahunKey] = (int) (
+                $request->input($tahunKey)
+                ?? session('gudang_dashboard_filters.' . $tahunKey, now()->year)
+            );
+        }
+
+        session(['gudang_dashboard_filters' => $filters]);
+        
+        $data['jumlahproduk'] = ProduksiModel::query()
+            ->whereMonth('tanggalproduksi', $filters['produksi_bulan'])
+            ->whereYear('tanggalproduksi', $filters['produksi_tahun'])
+            ->count();
+
+        $data['totalstokopname'] = StokOpnameModel::query()
+            ->whereHas('showroom.produksi')
+            ->whereMonth('tanggal_opname', $filters['opname_bulan'])
+            ->whereYear('tanggal_opname', $filters['opname_tahun'])
+            ->count();
+
+        $data['menungguKonfirmasi'] = PenjualanModel::query()
+            ->where('statuspengiriman', 'Menunggu Konfirmasi')
+            ->whereMonth('tanggalpenjualan', $filters['penjualan_bulan'])
+            ->whereYear('tanggalpenjualan', $filters['penjualan_tahun'])
+            ->distinct('notajual')
+            ->count('notajual');
+
+        $data['poBaru'] = Po::query()
+            ->whereIn('status', [
                 'Pending',
                 'Disetujui',
                 'Diproses',
                 'Diambil',
                 'Dikirim',
-                'Selesai'
+                'Selesai',
             ])
             ->orderByRaw("
                 CASE
@@ -53,6 +99,9 @@ class GudangController extends Controller
             ->orderByDesc('created_at')
             ->limit(7)
             ->get();
+
+        $data['filters'] = $filters;
+        $data['daftarTahun'] = range(2024, now()->year + 5);
 
         return view('gudang.dashboard', $data);
     }
