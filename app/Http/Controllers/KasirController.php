@@ -21,23 +21,74 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class KasirController extends Controller
 {
-    public function dashboard()
+    public function dashboard(Request $request)
     {
-        $penjualanBulanIni = PenjualanModel::whereMonth('tanggalpenjualan', now()->month)
-            ->whereYear('tanggalpenjualan', now()->year)
+        $tahunSekarang = now()->year;
+        $request->validate([
+            'pemasukan_bulan' => 'nullable|integer|min:1|max:12',
+            'pemasukan_tahun' => 'nullable|integer|min:2024|max:' . ($tahunSekarang + 5),
+
+            'showroom_bulan' => 'nullable|integer|min:1|max:12',
+            'showroom_tahun' => 'nullable|integer|min:2024|max:' . ($tahunSekarang + 5),
+
+            'transaksi_bulan' => 'nullable|integer|min:1|max:12',
+            'transaksi_tahun' => 'nullable|integer|min:2024|max:' . ($tahunSekarang + 5),
+        ]);
+
+        $filters = [];
+        foreach (['pemasukan', 'showroom', 'transaksi'] as $jenis) {
+            $bulanKey = $jenis . '_bulan';
+            $tahunKey = $jenis . '_tahun';
+            $filters[$bulanKey] = (int) $request->input(
+                $bulanKey,
+                session('kasir_dashboard_filters.' . $bulanKey, now()->month)
+            );
+
+            $filters[$tahunKey] = (int) $request->input(
+                $tahunKey,
+                session('kasir_dashboard_filters.' . $tahunKey, now()->year)
+            );
+        }
+        session([
+            'kasir_dashboard_filters' => $filters
+        ]);
+
+        $data['penjualanTerbaru'] = PenjualanModel::orderByDesc('tanggalpenjualan')
+            ->orderByDesc('idpenjualan')
+            ->take(5)
+            ->get();
+
+        // PEMASUKAN PENJUALAN
+        $penjualanBulanIni = PenjualanModel::whereMonth(
+            'tanggalpenjualan',
+            $filters['pemasukan_bulan']
+        )
+            ->whereYear('tanggalpenjualan', $filters['pemasukan_tahun'])
             ->get(['bayar', 'kembali']);
+
         $data['totalpenjualan'] = $penjualanBulanIni->sum(function ($item) {
             $bayar = max(0, (float) ($item->bayar ?? 0));
             $kembali = max(0, (float) ($item->kembali ?? 0));
+
             return max(0, $bayar - $kembali);
         });
 
-        $data['jumlahbarangshowroom'] = ShowroomModel::whereHas('produksi')->count();
-        $data['jumlahpenjualan'] = PenjualanModel::count();
-        $data['penjualanTerbaru'] = PenjualanModel::orderBy(
+        // BARANG SHOWROOM
+        $data['jumlahbarangshowroom'] = ShowroomModel::whereHas('produksi')
+            ->whereMonth('tanggalmasuk', $filters['showroom_bulan'])
+            ->whereYear('tanggalmasuk', $filters['showroom_tahun'])
+            ->count();
+
+        // JUMLAH TRANSAKSI
+        $queryPenjualan = PenjualanModel::whereMonth(
             'tanggalpenjualan',
-            'desc'
-        )->take(5)->get();
+            $filters['transaksi_bulan']
+        )
+            ->whereYear('tanggalpenjualan', $filters['transaksi_tahun']);
+
+        $data['jumlahpenjualan'] = (clone $queryPenjualan)->count();
+        $data['filters'] = $filters;
+        $data['daftarTahun'] = range(2024, $tahunSekarang + 5);
 
         return view('kasir.dashboard', $data);
     }

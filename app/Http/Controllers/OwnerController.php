@@ -29,7 +29,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class OwnerController extends Controller
 {
     
-public function dashboard(Request $request)
+  public function dashboard(Request $request)
 {
     $tahunSekarang = now()->year;
     $request->validate([
@@ -144,8 +144,7 @@ public function dashboard(Request $request)
     $data['daftarTahun'] = range(2024, $tahunSekarang + 5);
 
     return view('owner.dashboard', $data);
-}
-    
+} 
     public function produksidaftar()
 {
     $produksi = ProduksiModel::all();
