@@ -52,16 +52,21 @@ class AdminController extends Controller
 
         $filters = [];
         foreach (['showroom', 'produksi', 'konfirmasi'] as $jenis) {
-            $filters[$jenis . '_bulan'] = (int) $request->input(
-                $jenis . '_bulan',
-                now()->month
+            $bulanKey = $jenis . '_bulan';
+            $tahunKey = $jenis . '_tahun';
+
+            $filters[$bulanKey] = (int) (
+                $request->input($bulanKey)
+                ?? session('admin_dashboard_filters.' . $bulanKey, now()->month)
             );
 
-            $filters[$jenis . '_tahun'] = (int) $request->input(
-                $jenis . '_tahun',
-                now()->year
+            $filters[$tahunKey] = (int) (
+                $request->input($tahunKey)
+                ?? session('admin_dashboard_filters.' . $tahunKey, now()->year)
             );
         }
+
+        session(['admin_dashboard_filters' => $filters]);
 
         $data['jumlahbarangshowroom'] = ShowroomModel::whereMonth(
             'tanggalmasuk',

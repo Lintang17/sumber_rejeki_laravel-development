@@ -534,7 +534,6 @@
                             </div>
                         </form>
                     </details>
-
                     <div class="card-body">
                         <div class="dashboard-icon">
                             <i class="mdi mdi-factory"></i>
@@ -548,8 +547,10 @@
                             {{ $daftarBulan[$filters['produksi_bulan']] }}
                             {{ $filters['produksi_tahun'] }}
                         </div>
-                        <a href="{{ url('owner/produksidaftar') }}" class="btn btn-light">
-                            <i class="mdi mdi-arrow-right-circle-outline"></i>
+                        <a href="{{ url('owner/produksidaftar') . '?' . http_build_query([
+                            'bulan' => $filters['produksi_bulan'],
+                            'tahun' => $filters['produksi_tahun']
+                        ]) }}" class="btn btn-light">
                             Lihat Detail
                         </a>
                     </div>
@@ -606,7 +607,6 @@
                                         <button type="button"
                                             class="btn btn-outline-secondary btn-sm font-weight-bold text-dark dropdown-toggle"
                                             data-toggle="dropdown">
-
                                             {{ $filters['opname_tahun'] }}
                                         </button>
                                         <div class="dropdown-menu">
@@ -644,8 +644,10 @@
                             {{ $daftarBulan[$filters['opname_bulan']] }}
                             {{ $filters['opname_tahun'] }}
                         </div>
-                        <a href="{{ url('owner/stokopname/riwayat') }}" class="btn btn-light">
-                            <i class="mdi mdi-arrow-right-circle-outline"></i>
+                        <a href="{{ url('owner/stokopname/riwayat') . '?' . http_build_query([
+                            'bulan' => $filters['opname_bulan'],
+                            'tahun' => $filters['opname_tahun']
+                        ]) }}" class="btn btn-light">
                             Lihat Detail
                         </a>
                     </div>
@@ -725,7 +727,6 @@
                             </div>
                         </form>
                     </details>
-
                     <div class="card-body">
                         <div class="dashboard-icon">
                             <i class="mdi mdi-cash-multiple"></i>
@@ -739,8 +740,10 @@
                             {{ $daftarBulan[$filters['penjualan_bulan']] }}
                             {{ $filters['penjualan_tahun'] }}
                         </div>
-                        <a href="{{ url('owner/penjualandaftar') }}" class="btn btn-light">
-                            <i class="mdi mdi-arrow-right-circle-outline"></i>
+                        <a href="{{ url('owner/penjualandaftar') . '?' . http_build_query([
+                            'bulan' => $filters['penjualan_bulan'],
+                            'tahun' => $filters['penjualan_tahun']
+                        ]) }}" class="btn btn-light">
                             Lihat Detail
                         </a>
                     </div>
@@ -832,8 +835,10 @@
                             {{ $daftarBulan[$filters['po_bulan']] }}
                             {{ $filters['po_tahun'] }}
                         </div>
-                        <a href="{{ url('owner/po') }}" class="btn btn-light">
-                            <i class="mdi mdi-arrow-right-circle-outline"></i>
+                        <a href="{{ url('owner/po') . '?' . http_build_query([
+                            'bulan' => $filters['po_bulan'],
+                            'tahun' => $filters['po_tahun']
+                        ]) }}" class="btn btn-light">
                             Lihat Detail
                         </a>
                     </div>

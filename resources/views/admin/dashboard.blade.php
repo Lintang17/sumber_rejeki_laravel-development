@@ -573,11 +573,14 @@
                     <div class="filter-period">
                         {{ $daftarBulan[$filters['showroom_bulan']] }}
                         {{ $filters['showroom_tahun'] }}
-                    </div>
-                    <a href="{{ url('admin/showroomdaftar') }}"
+                    </div>        
+                    <a href="{{ url('admin/showroomdaftar') . '?' . http_build_query([
+                        'bulan' => $filters['showroom_bulan'],
+                        'tahun' => $filters['showroom_tahun']
+                    ]) }}"
                         class="btn btn-light">
                         <i class="mdi mdi-arrow-right-circle-outline"></i>
-                        Lihat Detail
+                        Lihat Detail    
                     </a>
                 </div>
             </div>
@@ -669,8 +672,11 @@
                     <div class="filter-period">
                         {{ $daftarBulan[$filters['produksi_bulan']] }}
                         {{ $filters['produksi_tahun'] }}
-                    </div>
-                    <a href="{{ url('admin/produksidaftar') }}"
+                    </div>   
+                    <a href="{{ url('admin/produksidaftar') . '?' . http_build_query([
+                        'bulan' => $filters['produksi_bulan'],
+                        'tahun' => $filters['produksi_tahun']
+                    ]) }}"
                         class="btn btn-light">
                         <i class="mdi mdi-arrow-right-circle-outline"></i>
                         Lihat Detail
@@ -765,8 +771,12 @@
                     <div class="filter-period">
                         {{ $daftarBulan[$filters['konfirmasi_bulan']] }}
                         {{ $filters['konfirmasi_tahun'] }}
-                    </div>
-                    <a href="{{ url('admin/penjualandaftar') }}"
+                    </div>         
+                    <a href="{{ url('admin/penjualandaftar') . '?' . http_build_query([
+                        'bulan' => $filters['konfirmasi_bulan'],
+                        'tahun' => $filters['konfirmasi_tahun'],
+                        'statuspengiriman' => 'Menunggu Konfirmasi'
+                    ]) }}"
                         class="btn btn-light">
                         <i class="mdi mdi-arrow-right-circle-outline"></i>
                         Lihat Detail

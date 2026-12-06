@@ -48,15 +48,26 @@ public function dashboard(Request $request)
 
     $filters = [];
     foreach (['produksi', 'opname', 'penjualan', 'po'] as $jenis) {
-        $filters[$jenis . '_bulan'] = (int) $request->input(
-            $jenis . '_bulan',
-            now()->month
+        $bulanKey = $jenis . '_bulan';
+        $tahunKey = $jenis . '_tahun';
+        $filters[$bulanKey] = (int) (
+            $request->input(
+                $bulanKey,
+                session('owner_dashboard_filters.' . $bulanKey, now()->month)
+            )
         );
-        $filters[$jenis . '_tahun'] = (int) $request->input(
-            $jenis . '_tahun',
-            now()->year
+
+        $filters[$tahunKey] = (int) (
+            $request->input(
+                $tahunKey,
+                session('owner_dashboard_filters.' . $tahunKey, now()->year)
+            )
         );
     }
+
+    session([
+        'owner_dashboard_filters' => $filters
+    ]);
 
     // DATA BARANG PRODUKSI
     $data['jumlahproduk'] = ProduksiModel::whereMonth(
@@ -102,7 +113,6 @@ public function dashboard(Request $request)
                 return (int) $detail->qty * (int) $detail->harga_jual;
             });
         }
-
         return 0;
     });
 
@@ -131,7 +141,6 @@ public function dashboard(Request $request)
         ->get();
 
     $data['filters'] = $filters;
-
     $data['daftarTahun'] = range(2024, $tahunSekarang + 5);
 
     return view('owner.dashboard', $data);

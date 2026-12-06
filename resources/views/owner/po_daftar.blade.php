@@ -65,8 +65,8 @@
                                 $tahunSekarang = (int) date('Y');
                                 $tahunAwal = 2025;
                                 $tahunAkhir = $tahunSekarang + 5;
-                                $bulanDipilih = (int) date('n');
-                                $tahunDipilih = $tahunSekarang;
+                                $bulanDipilih = (int) request('bulan', date('n'));
+                                $tahunDipilih = (int) request('tahun', date('Y'));
 
                                 $daftarBulan = [
                                     1 => 'Januari',
@@ -161,10 +161,11 @@
                                 </div>
                             </div>
                             <div class="col-12 col-sm-4 col-md-2">
-                                <label class="font-weight-bold text-secondary mb-1">&nbsp;</label>
-                                <button id="resetFilter"
-                                    class="btn btn-primary btn-block"
-                                    style="height:38px; width:100%;">
+                                <label class="font-weight-bold text-secondary mb-1 d-none d-md-block">&nbsp;</label>
+                                <button type="button"
+                                    id="resetFilter"
+                                    class="btn btn-primary"
+                                    style="height:38px; width:100%; max-width:100%; font-size:13px; padding:5px 8px; display:block; box-sizing:border-box;">
                                     Reset
                                 </button>
                             </div>
@@ -820,8 +821,8 @@ $(document).ready(function() {
         );
     }
 
-    let selectedMonth = String({{ (int) date('n') }});
-    let selectedYear = String({{ (int) date('Y') }});
+    let selectedMonth = String({{ $bulanDipilih }});
+    let selectedYear = String({{ $tahunDipilih }});
     let filterPOOwner = function(settings, data, dataIndex) {
         if (settings.nTable.id !== 'table') {
             return true;
@@ -939,30 +940,29 @@ $(document).ready(function() {
         e.preventDefault();
         selectedMonth = String({{ (int) date('n') }});
         selectedYear = String({{ (int) date('Y') }});
-
         $('#filterStatus').val('');
         $('#searchPO').val('');
 
+        // Reset pilihan bulan
         $('input[name="pilihBulan"]').prop('checked', false);
         $('input[name="pilihBulan"][value="' + selectedMonth + '"]')
             .prop('checked', true);
 
+        // Reset pilihan tahun
         $('input[name="pilihTahun"]').prop('checked', false);
         $('input[name="pilihTahun"][value="' + selectedYear + '"]')
             .prop('checked', true);
 
         let namaBulanAwal = '{{ substr($daftarBulan[(int) date("n")], 0, 3) }}';
-
         $('input[name="pilihBulan"]')
             .closest('.dropdown')
             .find('.dropdown-toggle')
             .text(namaBulanAwal);
-
         $('input[name="pilihTahun"]')
             .closest('.dropdown')
             .find('.dropdown-toggle')
             .text(selectedYear);
-            
+
         updateMonthStyle();
         updateYearStyle();
         filterTable();
