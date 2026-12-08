@@ -14,8 +14,16 @@
                     </div>
                 @endif
 
+                @if(session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                        <i class="fas fa-exclamation-circle mr-2"></i> {{ session('error') }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                @endif
+
                 <div class="card card-outline shadow-sm" style="border-radius: 8px; overflow: hidden; border-top: 3px solid #3b7ddd;">
-                    
                     <div class="card-header bg-white py-3" style="border-bottom: 1px solid #e9ecef;">
                         <div class="d-flex flex-wrap justify-content-between align-items-center">
                             <div>
@@ -194,6 +202,7 @@
                                             style="background:#FFF3CD;color:#8A5A00;border-bottom:2px solid #E9C46A;">
                                             Harga Jual
                                         </th>
+                                        <th class="text-right">Ongkir</th>
                                         <th class="text-center">Status</th>
                                         <th class="text-center" width="120">Aksi</th>
                                     </tr>
@@ -205,8 +214,9 @@
                                             return $detail->qty * ($detail->harga_jual ?? 0);
                                         });
 
+                                        $grandTotalPO = $totalHargaJual + (int) ($item->ongkir ?? 0);
                                         $pemasukanPO = $item->status_pembayaran === 'Lunas'
-                                            ? $totalHargaJual
+                                            ? $grandTotalPO
                                             : (float) ($item->dp ?? 0);
                                     @endphp
                                     <tr data-status="{{ $item->status }}"
@@ -301,7 +311,6 @@
                                                 </div>
                                             @endforeach
                                         </td>
-
                                         <td class="text-right"
                                             style="background:#FFFDF5;color:#8A5A00;font-size:14px;font-weight:700;border-right:2px solid #F4D35E;">
                                             @foreach($item->detail as $detail)
@@ -310,7 +319,11 @@
                                                 </div>
                                             @endforeach
                                         </td>
-                                        
+                                        <td class="text-right">
+                                            <span class="font-weight-bold" style="color:#2563eb;">
+                                                Rp {{ number_format($item->ongkir ?? 0, 0, ',', '.') }}
+                                            </span>
+                                        </td>
                                         <td class="text-center">
                                             @php
                                                 $statusBadge = [
@@ -327,7 +340,6 @@
                                                 {{ $item->status }}
                                             </span>
                                         </td>
-                                        
                                         <td>
                                             <a href="{{ url('owner/po/'.$item->id.'/review') }}"
                                                 class="btn btn-block"
@@ -348,7 +360,7 @@
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <th colspan="15" style="padding:15px 20px; background:#f8f9fa;">
+                                        <th colspan="16" style="padding:15px 20px; background:#f8f9fa;">
                                             <div class="d-flex justify-content-center">
                                                 <div class="d-flex align-items-center justify-content-between"
                                                     style="
@@ -511,15 +523,20 @@
                             @endif
                         </div>
                     </div>
-
                     @php
-                        $hargaBelumAda = $item->detail->contains(function($d){
+                        $hargaBelumAda = $item->detail->contains(function($d) {
                             return empty($d->harga_jual) || $d->harga_jual <= 0;
                         });
+                        // Hitung total harga jual seluruh produk
+                        $totalHargaJualModal = $item->detail->sum(function($detail) {
+                            return (int) $detail->qty * (int) ($detail->harga_jual ?? 0);
+                        });
+                        $grandTotalModal = $totalHargaJualModal + (int) ($item->ongkir ?? 0);
+                        // Hitung sisa pembayaran setelah dikurangi DP
                         if ($item->status_pembayaran == 'Lunas') {
                             $sisa = 0;
                         } else {
-                            $sisa = $item->sisa_pembayaran ?? 0;
+                            $sisa = max(0, $grandTotalModal - (int) ($item->dp ?? 0));
                         }
                     @endphp
                     <div class="mt-3 p-3 rounded" style="background:#f8f9fa;">

@@ -19,7 +19,6 @@ input[type=number]{
     padding:12px;
     background:#fafafa;
 }
-
 .preview-foto{
     width:80px;
     height:80px;
@@ -29,7 +28,6 @@ input[type=number]{
     background:#fff;
     flex-shrink:0;
 }
-
 .foto-input{
     border-radius:12px !important;
 }
@@ -302,6 +300,18 @@ input[type=number]{
                     <div style="display:flex;justify-content:space-between;margin-bottom:15px;">
                         <span>Total Harga</span>
                         <strong>Menunggu Owner</strong>
+                    </div>
+                    <div class="mb-3">
+                        <label style="font-weight:600">
+                            Ongkos Kirim
+                        </label>
+                        <input type="text"
+                            name="ongkir"
+                            id="ongkir"
+                            class="form-control"
+                            placeholder="Masukkan ongkos kirim"
+                            value=""
+                            oninput="formatRupiah(this)">
                     </div>
                     <hr>
                     <div class="mb-3">
@@ -579,7 +589,7 @@ function formatRupiah(input){
 
 // sebelum submit ubah kembali jadi angka
 document.querySelector('form').addEventListener('submit', function(){
-    document.querySelectorAll('.harga-admin, .harga-gudang, .harga-jual, #dp')
+    document.querySelectorAll('.harga-admin, .harga-gudang, .harga-jual, #dp, #ongkir')
     .forEach(input => {
         input.value = input.value.replace(/\./g,'');
     });
@@ -587,11 +597,8 @@ document.querySelector('form').addEventListener('submit', function(){
 });
 
 function calculateTotal(){
-
     let qtys = document.querySelectorAll('.qty');
-
     let totalQty = 0;
-
     qtys.forEach(qty => {
         totalQty += parseInt(qty.value) || 0;
     });

@@ -25,6 +25,7 @@ class Po extends Model
         'tanggal_dikirim',
         'tanggal_selesai',
         'total',
+        'ongkir',
         'dp',
         'sisa_pembayaran',
         'status_pembayaran',

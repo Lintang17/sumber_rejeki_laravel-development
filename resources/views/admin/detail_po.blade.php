@@ -129,11 +129,14 @@
                                     placeholder="Cari kode PO atau customer...">
                             </div>
                         </div>
-                        <div class="col-md-2 d-flex align-items-end">
+                        <div class="col-lg-2 col-md-4 col-12 filter-item"
+                            style="margin-top:10px;">
                             <button id="resetFilter"
-                                class="btn btn-primary btn-block"
-                                style="height:38px; white-space:nowrap;">
-                                Reset
+                                type="button"
+                                class="btn btn-primary"
+                                style="
+                                    width:100%; height:38px; white-space:nowrap; border-radius:5px; font-weight:600;">
+                                    Reset 
                             </button>
                         </div>
                     </div>
@@ -202,6 +205,7 @@
                                     <th class="text-right" width="120">HPP Admin</th>
                                     <th class="text-right" width="120">HPP Gudang</th>
                                     <th class="text-right" width="120">Harga Jual</th>
+                                    <th class="text-right" width="120">Ongkir</th>
                                     <th class="text-center" width="110">Status</th>
                                     <th class="text-center" width="230">Aksi</th>
                                 </tr>
@@ -212,11 +216,17 @@
                                     $totalHargaJualPO = $item->detail->sum(function ($detail) {
                                         return (float) ($detail->qty ?? 0) * (float) ($detail->harga_jual ?? 0);
                                     });
+                                    // Hitung uang yang sudah diterima  
+                                    if ($item->status_pembayaran == 'Lunas') {
+                                        $uangDiterima = $totalHargaJualPO + (float) ($item->ongkir ?? 0);
+                                    } else {
+                                        $uangDiterima = (float) ($item->dp ?? 0);
+                                    }
                                 @endphp
                                 <tr data-status="{{ $item->status }}" 
                                     data-date="{{ \Carbon\Carbon::parse($item->tanggal)->format('Y-m') }}"
                                     data-search="{{ $item->kode_po }} {{ $item->customer }}"
-                                    data-total-harga-jual="{{ $totalHargaJualPO }}">
+                                    data-uang-diterima="{{ $uangDiterima }}">
                                     <td class="text-center">{{ $index + 1 }}</td>
                                     <td>
                                         <strong>{{ $item->kode_po }}</strong>
@@ -291,6 +301,11 @@
                                         @foreach($item->detail as $detail)
                                             <div class="mb-1"><strong class="text-success">Rp {{ number_format($detail->harga_jual, 0, ',', '.') }}</strong></div>
                                         @endforeach
+                                    </td>
+                                    <td class="text-right">
+                                        <strong class="text-primary">
+                                            Rp {{ number_format($item->ongkir ?? 0, 0, ',', '.') }}
+                                        </strong>
                                     </td>
                                     <td class="text-center">
                                         @if($item->status == 'Pending')
@@ -393,7 +408,7 @@
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <th colspan="14" style="padding:15px 20px; background:#f8f9fa;">
+                                    <th colspan="15" style="padding:15px 20px; background:#f8f9fa;">
                                         <div class="d-flex justify-content-center">
                                             <div class="d-flex align-items-center justify-content-between"
                                                 style="
@@ -520,27 +535,41 @@
                         </div>
                     </div>
                 </div>
-                <div class="row mt-3">
-                    <div class="col-md-4">
-                        <div class="border rounded p-3 h-100 bg-light"> 
+                <div class="row mt-3" style="margin-left:-5px; margin-right:-5px;">
+                    <div class="col-md-3 col-6 mb-2" style="padding:0 5px;">
+                        <div class="border rounded p-3 h-100"
+                            style="background:#EAF7EF; border-left:4px solid #28a745 !important;">
                             <label class="font-weight-bold">DP Customer</label>
                             <p class="form-control-static">
                                 Rp {{ number_format($item->dp ?? 0, 0, ',', '.') }}
                             </p>
                         </div>
                     </div>
-
-                    <div class="col-md-4">
-                        <div class="border rounded p-3 h-100 bg-light">
+                    <div class="col-md-3 col-6 mb-2" style="padding:0 5px;">
+                        <div class="border rounded p-3 h-100"
+                            style="background:#EAF2FF; border-left:4px solid #007bff !important;">
+                            <label class="font-weight-bold">
+                            Ongkir
+                            </label>
+                            <p class="form-control-static">
+                                <strong class="text-primary">
+                                    Rp {{ number_format($item->ongkir ?? 0, 0, ',', '.') }}
+                                </strong>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-2" style="padding:0 5px;">
+                        <div class="border rounded p-3 h-100"
+                            style="background:#F3EDFF; border-left:4px solid #764ba2 !important;">
                             <label class="font-weight-bold">Metode Pembayaran</label>
                             <p class="form-control-static">
                                 {{ $item->metode_pembayaran ?? '-' }}
                             </p>
                         </div>
                     </div>
-                  
-                    <div class="col-md-4">
-                        <div class="border rounded p-3 bg-light d-flex flex-column justify-content-between" style="min-height:190px;">
+                    <div class="col-md-3 col-6 mb-2" style="padding:0 5px;">
+                        <div class="border rounded p-3 h-100 d-flex flex-column justify-content-between"
+                            style="background:#FFF5E6; border-left:4px solid #F59E0B !important; min-height:190px;">
                             <label class="font-weight-bold d-block mb-3">
                                 Status Pembayaran
                             </label>
@@ -566,8 +595,9 @@
                                                 value="Lunas">
                                     
                                         <button type="button"
-                                                onclick="konfirmasiLunas({{ $item->id }})"
-                                                class="btn btn-success btn-sm btn-block">
+                                            onclick="konfirmasiLunas({{ $item->id }})"
+                                            class="btn btn-success btn-sm"
+                                            style="display:block; width:100%; max-width:100%; white-space:normal; overflow-wrap:break-word; word-break:normal; line-height:1.4; padding:8px 6px; font-size:12px; font-weight:600; text-align:center;">
                                             Konfirmasi Pembayaran Lunas
                                         </button>
                                     </form>
@@ -589,11 +619,12 @@
                             return empty($d->harga_jual) || $d->harga_jual <= 0;
                         });
                         $totalHargaJual = $item->detail->sum(function($d){
-                            return $d->qty * ($d->harga_jual ?? 0);
+                            return (int) $d->qty * (int) ($d->harga_jual ?? 0);
                         });
+                        $totalPembayaran = $totalHargaJual + (int) ($item->ongkir ?? 0);
                         $sisa = $item->status_pembayaran == 'Lunas'
                             ? 0
-                            : max($totalHargaJual - ($item->dp ?? 0), 0);
+                            : max($totalPembayaran - (int) ($item->dp ?? 0), 0);
                     @endphp
 
                     <div class="row mt-3">
@@ -610,7 +641,7 @@
                                 @else
                                     <p class="mb-0">
                                         <strong class="text-success">
-                                            Rp {{ number_format($totalHargaJual,0,',','.') }}
+                                            Rp {{ number_format($totalPembayaran,0,',','.') }}
                                         </strong>
                                     </p>
                                 @endif
@@ -894,25 +925,23 @@ $(document).ready(function () {
         dom: '<"row"<"col-sm-6"l><"col-sm-6"f>>tip'
     });
 
-    // Hitung total keseluruhan harga jual PO
+    // Hitung total uang yang sudah diterima dari PO
     function hitungTotalHargaJualPO() {
-        let total = 0;
+        let total = 0;  
         table.rows({ search: 'applied' }).every(function () {
             let row = this.node();
             if (!row) return;
-            let harga = parseFloat(
-                row.getAttribute('data-total-harga-jual')
+            let uang = parseFloat(
+                row.getAttribute('data-uang-diterima')
             ) || 0;
-            total += harga;
+            total += uang;
         });
-
         let hasil = new Intl.NumberFormat('id-ID', {
             style: 'currency',
             currency: 'IDR',
             maximumFractionDigits: 0
         }).format(total);
         $('.totalHargaJualPO').text(hasil);
-        console.log('Total Harga Jual PO:', total);
     }
 
     table.on('draw.dt', function () {

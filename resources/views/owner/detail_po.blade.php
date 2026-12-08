@@ -172,6 +172,7 @@
                                     <th style="padding:10px 12px; font-weight:700; color:#475569; text-align:center; width:60px;">Qty</th>
                                     <th style="padding:10px 12px; font-weight:700; color:#475569; text-align:right; width:140px;">HPP Admin</th>
                                     <th style="padding:10px 12px; font-weight:700; color:#475569; text-align:right; width:140px;">HPP Gudang</th>
+                                    <th style="background:#ffe082; color:#8a5a00; text-align:right; width:130px; min-width:130px;">Ongkir</th>
                                     <th style="background:#ffe082; color:#8a5a00; text-align:right; width:110px; min-width:110px; max-width:110px;">HPP Final</th>
                                     <th style="background:#ffe082; color:#8a5a00; text-align:right; width:110px; min-width:110px; max-width:110px;">Harga Jual</th>
                                 </tr>
@@ -211,6 +212,22 @@
                                         </td>
                                         <td style="padding:10px 12px; text-align:right; vertical-align:middle; font-weight:700; color:#475569; font-size:13px;">
                                             Rp {{ number_format($detail->hpp_estimasi_gudang ?? 0,0,',','.') }}
+                                        </td>
+                                        <td style="padding:10px 12px; background:#fff8db; text-align:right; vertical-align:middle;">
+                                            @if($index == 0)
+                                                <div class="input-group input-group-sm">
+                                                    <input type="text"
+                                                        id="ongkir"
+                                                        name="ongkir"
+                                                        class="form-control rupiah"
+                                                        value="{{ ($po->ongkir ?? 0) > 0 ? number_format($po->ongkir,0,',','.') : '' }}"
+                                                        autocomplete="off"
+                                                        style="background:#fff8db; border:1.5px solid #f4c430; border-radius:6px; padding:4px 8px; height:32px; width:90px; max-width:90px;
+                                                            margin-left:auto; font-weight:700; font-size:12px; text-align:right; color:#8a5a00;">
+                                                </div>
+                                            @else
+                                                <span style="color:#8a5a00;">-</span>
+                                            @endif
                                         </td>
                                         <td style="padding:10px 12px; background:#fff8db; text-align:right; vertical-align:middle;">
                                             <input type="text" name="hpp_final[]" class="form-control form-control-owner rupiah" value="{{ $detail->hpp_final ? number_format($detail->hpp_final,0,',','.') : '' }}" style="background:#fff8db; border:1.5px solid #f4c430; border-radius:6px;
@@ -401,7 +418,9 @@
     });
 
     document.querySelector('form').addEventListener('submit',function(){
-        document.querySelectorAll('input[name="harga_jual[]"], input[name="hpp_final[]"]').forEach(function(input){
+        document.querySelectorAll(
+            'input[name="harga_jual[]"], input[name="hpp_final[]"], input[name="ongkir"]'
+        ).forEach(function(input){
             input.value = input.value.replace(/[^0-9]/g,'');
         });
     });

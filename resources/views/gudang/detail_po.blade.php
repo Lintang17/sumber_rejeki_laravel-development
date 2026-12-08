@@ -5,6 +5,35 @@
 
     <div class="card shadow-sm border-0">
         <div class="card-body">
+            {{-- Pesan gagal --}}
+            @if(session('error'))
+                <div class="alert alert-danger alert-dismissible fade show">
+                    <strong><i class="fas fa-exclamation-circle mr-1"></i> Gagal menyimpan PO!</strong>
+                    <div>{{ session('error') }}</div>
+                    <button type="button" class="close" data-dismiss="alert">
+                        <span>&times;</span>
+                    </button>
+                </div>
+            @endif
+            {{-- Pesan validasi --}}
+            @if($errors->any())
+                <div class="alert alert-danger">
+                    <strong>Data belum berhasil disimpan karena:</strong>
+                    <ul class="mb-0 mt-2">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show">
+                    {{ session('success') }}
+                    <button type="button" class="close" data-dismiss="alert">
+                        <span>&times;</span>
+                    </button>
+                </div>
+            @endif
             <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
                 <div>
                     <h3 class="font-weight-bold mb-1">
@@ -79,6 +108,7 @@
                                 <th>HPP Estimasi Admin</th>
                                 <th>HPP Estimasi Gudang</th>
                                 <th>Harga Jual</th>
+                                <th class="text-right">Ongkir</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -164,6 +194,13 @@
                                         Rp {{ number_format($detail->harga_jual,0,',','.') }}
                                     </div>
                                 </td>
+                                @if($index == 0)
+                                <td rowspan="{{ $po->detail->count() }}" class="align-middle text-right">
+                                    <div style="background:#FFF7ED;color:#C2410C;padding:12px;border-radius:10px;font-weight:700;min-width:130px;">
+                                        Rp {{ number_format($po->ongkir ?? 0, 0, ',', '.') }}
+                                    </div>
+                                </td>
+                                @endif
                             </tr>
                             @endforeach
                         </tbody>
@@ -259,13 +296,11 @@
 .custom-scroll{
     overflow-x:auto;
 }
-
 .custom-table{
     min-width:950px;
     border-collapse:separate;
     border-spacing:0 8px;
 }
-
 .custom-table thead th{
     background:linear-gradient(180deg,#F4F8FF 0%, #9bb7e4 100%);
     color:#365486;
@@ -279,21 +314,17 @@
     border-right:none !important;
     letter-spacing:.3px;
 }
-
 .custom-table thead th:first-child{
     border-top-left-radius:12px;
 }
-
 .custom-table thead th:last-child{
     border-top-right-radius:12px;
 }
-
 .custom-table tbody tr{
     background:#fff;
     box-shadow:0 1px 8px rgba(0,0,0,0.04);
     border-radius:12px;
 }
-
 .custom-table tbody td{
     padding:12px 14px;
     vertical-align:middle;
@@ -301,39 +332,32 @@
     border-bottom:none !important;
     font-size:14px;
 }
-
 .custom-table tbody tr td:first-child{
     border-top-left-radius:12px;
     border-bottom-left-radius:12px;
 }
-
 .custom-table tbody tr td:last-child{
     border-top-right-radius:12px;
     border-bottom-right-radius:12px;
 }
-
 .info-card{
     background:#f8fafc;
     border-radius:12px;
     padding:14px;
 }
-
 .info-card small{
     color:#6b7280;
     font-size:12px;
 }
-
 .info-card h6{
     font-size:15px;
 }
-
 .produk-box{
     background:#f8fafc;
     padding:8px 10px;
     border-radius:10px;
     font-size:14px;
 }
-
 .produk-total-box{
     background:#eff6ff;
     color:#2563eb;
@@ -346,7 +370,6 @@
     display:inline-block;
     min-width:70px;
 }
-
 .produk-total-box small{
     display:block;
     margin-top:2px;
@@ -354,7 +377,6 @@
     font-size:10px;
     font-weight:500;
 }
-
 .qty-badge{
     background:#eef2ff;
     color:#4338ca;
@@ -363,7 +385,6 @@
     font-size:13px;
     font-weight:600;
 }
-
 .status-badge{
     display:inline-flex;
     align-items:center;
@@ -374,37 +395,30 @@
     font-weight:700;
     min-width:110px;
 }
-
 .status-badge.warning{
     background:#fff7ed;
     color:#ea580c;
 }
-
 .status-badge.info{
     background:#eff6ff;
     color:#2563eb;
 }
-
 .status-badge.success{
     background:#ecfdf5;
     color:#059669;
 }
-
 .status-badge.approved{
     background:#ecfeff;
     color:#0891b2;
 }
-
 .form-control{
     border-radius:10px;
     min-height:42px;
     font-size:14px;
 }
-
 textarea.form-control{
     min-height:95px;
 }
-
 .btn{
     border-radius:10px;
     font-size:14px;

@@ -1411,6 +1411,7 @@ public function barangmasukupdate(Request $request, $id)
             'foto' => 'required|array|min:1',
             'foto.*' => 'required|image|mimes:jpg,jpeg,png,webp|max:4096',         
             'dp' => 'nullable|numeric|min:0',
+            'ongkir' => 'nullable|numeric|min:0',
             'metode_pembayaran' => 'required|string',
             'status_pembayaran' => 'required|in:DP,Lunas',
             'hpp_estimasi_admin' => 'required|array',
@@ -1436,6 +1437,7 @@ public function barangmasukupdate(Request $request, $id)
                 'estimasi_akhir' => $request->estimasi_akhir,
                 'status' => 'Pending',
                 'dp' => $dp,
+                'ongkir' => $request->ongkir ?? 0,
                 'metode_pembayaran' => $request->metode_pembayaran,
                 'status_pembayaran' => $request->status_pembayaran,               
                 'total' => 0,
@@ -1538,6 +1540,7 @@ public function barangmasukupdate(Request $request, $id)
             'hpp_estimasi_admin' => 'nullable|array',
             'hpp_estimasi_admin.*' => 'nullable|numeric|min:0',
             'dp' => 'nullable|numeric|min:0',
+            'ongkir' => 'nullable|numeric|min:0',
             'estimasi_awal' => 'nullable|date',
             'estimasi_akhir' => 'nullable|date',
         ]);
@@ -1553,6 +1556,7 @@ public function barangmasukupdate(Request $request, $id)
                 'estimasi_awal' => $request->estimasi_awal,
                 'estimasi_akhir' => $request->estimasi_akhir,
                 'dp' => $request->dp ?? 0,
+                'ongkir' => $request->ongkir ?? 0,
                 'status_pembayaran' => $request->status_pembayaran,
                 'metode_pembayaran' => $request->metode_pembayaran,
             ]);

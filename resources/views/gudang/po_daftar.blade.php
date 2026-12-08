@@ -179,6 +179,7 @@
                                         <th class="text-right" width="120">HPP Final</th>
                                     @endif
                                     <th class="text-right" width="120">Harga Jual</th>
+                                    <th class="text-right" width="120">Ongkir</th>
                                     <th class="text-center" width="110">Status</th>
                                     <th class="text-center" width="230">Aksi</th>
                                 </tr>
@@ -302,6 +303,11 @@
                                         @foreach($item->detail as $detail)
                                             <div class="mb-1"><strong class="text-success">Rp {{ number_format($detail->harga_jual, 0, ',', '.') }}</strong></div>
                                         @endforeach
+                                    </td>
+                                    <td class="text-right">
+                                        <strong class="text-primary">
+                                            Rp {{ number_format($item->ongkir ?? 0, 0, ',', '.') }}
+                                        </strong>
                                     </td>
                                     <td class="text-center">
                                         @if($item->status == 'Pending')

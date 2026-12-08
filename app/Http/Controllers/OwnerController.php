@@ -105,13 +105,15 @@ class OwnerController extends Controller
         ->get();
 
     $data['totalpemasukanpo'] = $poBulan->sum(function ($po) {
+        $totalProduk = $po->detail->sum(function ($detail) {
+            return (int) $detail->qty * (int) $detail->harga_jual;
+        });
+        $grandTotal = $totalProduk + (int) ($po->ongkir ?? 0);
         if ($po->status_pembayaran === 'DP') {
             return (int) ($po->dp ?? 0);
         }
         if ($po->status_pembayaran === 'Lunas') {
-            return $po->detail->sum(function ($detail) {
-                return (int) $detail->qty * (int) $detail->harga_jual;
-            });
+            return $grandTotal;
         }
         return 0;
     });
@@ -1135,8 +1137,14 @@ public function opnameriwayat()
             'harga_jual' => 'required|array',
             'hpp_final.*' => 'nullable',
             'harga_jual.*' => 'required',
+            'ongkir' => 'nullable|regex:/^[0-9.]+$/',
             'status' => 'nullable|in:Approve,Reject',
         ]);
+
+        // Jika Ongkir dikosongkan, pertahankan nilai sebelumnya
+        $ongkir = $request->filled('ongkir')
+            ? (int) str_replace('.', '', $request->ongkir)
+            : (int) ($po->ongkir ?? 0);
 
         $akanApproval = $po->status === 'Pending'
             && $request->filled('status');
@@ -1210,16 +1218,17 @@ public function opnameriwayat()
                 }
             }
 
+            $grandTotal = $total + $ongkir;
             $dp = (int) $po->dp;
-
             $sisaPembayaran = $po->status_pembayaran === 'Lunas'
                 ? 0
-                : max(0, $total - $dp);
+                : max(0, $grandTotal - $dp);
 
             $po->update([
                 'status' => $status,
-                'total' => $total,
+                'total' => $grandTotal,
                 'sisa_pembayaran' => $sisaPembayaran,
+                'ongkir' => $ongkir,
             ]);
 
             DB::commit();

@@ -241,6 +241,24 @@
                     </div>
                     <div class="mb-3">
                         <label class="label-custom">
+                            <i class="fas fa-truck mr-1 text-primary"></i>
+                            Ongkir
+                        </label>
+                        @if($po->status == 'Pending')
+                            <input type="text"
+                                name="ongkir"
+                                class="form-control input-custom rupiah"
+                                value="{{ $po->ongkir ? number_format($po->ongkir,0,',','.') : '' }}"
+                                placeholder="Masukkan biaya ongkir"
+                                oninput="formatRupiah(this)">
+                        @else
+                            <div class="readonly-input p-3">
+                                Rp {{ number_format($po->ongkir ?? 0,0,',','.') }}
+                            </div>
+                        @endif
+                    </div>
+                    <div class="mb-3">
+                        <label class="label-custom">
                             Metode Pembayaran
                         </label>
                         @if($po->status == 'Pending')
@@ -348,7 +366,6 @@ document.querySelector('form').addEventListener('submit', function () {
     border:1px solid #ececec;
     box-shadow:0 2px 12px rgba(0,0,0,.04);
 }
-
 .summary-card{
     background:white;
     border-radius:20px;
@@ -358,30 +375,25 @@ document.querySelector('form').addEventListener('submit', function () {
     border:1px solid #ececec;
     box-shadow:0 2px 12px rgba(0,0,0,.04);
 }
-
 .section-title{
     font-weight:700;
     margin-bottom:22px;
 }
-
 .label-custom{
     font-weight:600;
     margin-bottom:8px;
     display:block;
     color:#374151;
 }
-
 .input-custom{
     border-radius:12px;
     min-height:48px;
     border:1px solid #dcdcdc;
 }
-
 .input-custom:focus{
     box-shadow:none;
     border-color:#4B49AC;
 }
-
 .readonly-input{
     border-radius:12px;
     min-height:48px;
@@ -389,13 +401,11 @@ document.querySelector('form').addEventListener('submit', function () {
     border:1px solid #e5e7eb;
     color:#6b7280;
 }
-
 .produk-header{
     display:flex;
     align-items:center;
     gap:15px;
 }
-
 .produk-number{
     width:50px;
     height:50px;
@@ -408,7 +418,6 @@ document.querySelector('form').addEventListener('submit', function () {
     font-weight:700;
     font-size:18px;
 }
-
 .btn-save{
     width:100%;
     height:52px;
@@ -420,15 +429,12 @@ document.querySelector('form').addEventListener('submit', function () {
     font-size:15px;
     transition:.2s;
 }
-
 .btn-save:hover{
     background:#15803d;
 }
-
 textarea{
     resize:none;
 }
-
 .foto-wrapper{
     display:flex;
     align-items:center;
@@ -438,7 +444,6 @@ textarea{
     border-radius:12px;
     border:1px solid #e5e7eb;
 }
-
 .preview-foto{
     width:80px;
     height:80px;
