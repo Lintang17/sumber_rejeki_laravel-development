@@ -129,7 +129,6 @@
                 margin:0;
                 padding:0;
             }
-
             body{
                 padding:15px;
                 -webkit-print-color-adjust:exact;
@@ -142,27 +141,22 @@
 <body>
 
 <div class="container">
-
     <div class="header">
         <div class="company">
             <div class="company-name">
                 UD. SUMBER REJEKI
             </div>
-
             <div class="company-sub">
                 CUSTOM DESIGN FURNITURE
             </div>
-
             <div class="company-address">
                 JL. GAJAH MADA NO.197 RAMBIPUJI JEMBER
             </div>
-
             <div class="company-contact">
                 TLP. 0331-712787 HP. 081358826788
                 Email : sumberrejeki81@yahoo.co.id
             </div>
         </div>
-
     </div>
 
     <div class="po-title">
@@ -178,7 +172,6 @@
                     {{ \Carbon\Carbon::parse($po->tanggal)->format('d-m-Y') }}
                 </td>
             </tr>
-
             <tr>
                 <td class="label">Kode PO</td>
                 <td>:</td>
@@ -202,7 +195,6 @@
                 <div class="party-title">
                     Pembeli
                 </div>
-
                 <div class="party-box">
                     <strong>{{ strtoupper($po->customer) }}</strong><br>
                     {{ $po->alamat ?? '-' }}<br>
@@ -214,7 +206,6 @@
                 <div class="party-title">
                     Penjual
                 </div>
-
                 <div class="party-box">
                     UD. SUMBER REJEKI <br>
                     Jl. Gajah Mada No. 197 <br>
@@ -228,7 +219,7 @@
         <thead>
             <tr>
                 <th style="text-align:left;">
-                    NAMA BARANG
+                    Nama Barang
                 </th>
                 <th width="80">
                     QTY
@@ -239,48 +230,45 @@
                 <th width="130">
                     Total
                 </th>
+                <th width="120">
+                    Ongkir
+                </th>
             </tr>
         </thead>
 
-        <tbody>
+       <tbody>
             @foreach($po->detail as $detail)
             <tr>
-
                 <td>
-                    <div class="product-name">
-                        {{ $detail->produk }}
-                    </div>
-
+                    <div class="product-name">{{ $detail->produk }}</div>
                     @if($detail->deskripsi)
-                    <div class="desc">
-                        {{ $detail->deskripsi }}
-                    </div>
+                        <div class="desc">{{ $detail->deskripsi }}</div>
                     @endif
                 </td>
-
                 <td class="text-center">
                     {{ $detail->qty }}
                 </td>
-
                 <td class="text-center">
                     Rp {{ number_format($detail->harga_jual,0,',','.') }}
                 </td>
-
                 <td class="text-center">
                     Rp {{ number_format($detail->subtotal,0,',','.') }}
                 </td>
-
+                <td class="text-center">
+                    {{ $loop->first
+                        ? 'Rp ' . number_format($po->ongkir ?? 0, 0, ',', '.')
+                        : '' }}
+                </td>
             </tr>
             @endforeach
         </tbody>
 
         <tfoot>
             <tr class="total-row">
-                <td colspan="3" class="text-left">
-                    TOTAL
+                <td colspan="4" class="text-right">
+                    TOTAL KESELURUHAN
                 </td>
-
-                <td class="text-right">
+                <td class="text-center">
                     Rp {{ number_format($po->total,0,',','.') }}
                 </td>
             </tr>

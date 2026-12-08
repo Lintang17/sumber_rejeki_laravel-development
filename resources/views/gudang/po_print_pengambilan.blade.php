@@ -100,7 +100,6 @@
 
 <div class="container">
 
-    <!-- HEADER -->
     <div class="header">
         <div class="logo">
             <img src="{{ public_path('assets/logo.png') }}">
@@ -114,75 +113,68 @@
         </div>
     </div>
 
-    <!-- TITLE -->
     <div class="title">
         SURAT PENGAMBILAN BARANG
     </div>
-
-    <!-- INFO ATAS -->
     <div class="info-box">
         <table>
             <tr>
                 <td class="label">Customer</td>
                 <td>: {{ strtoupper($po->customer) }}</td>
             </tr>
-
             <tr>
                 <td class="label">Tanggal PO</td>
                 <td>: {{ \Carbon\Carbon::parse($po->tanggal)->format('d-m-Y') }}</td>
             </tr>
-
             <tr>
                 <td class="label">Kode PO</td>
                 <td>: {{ $po->kode_po }}</td>
             </tr>
-
             <tr>
                 <td class="label">Alamat</td>
                 <td>: {{ $po->alamat ?? '-' }}</td>
             </tr>
-
             <tr>
                 <td class="label">No HP</td>
                 <td>: {{ $po->no_hp ?? '-' }}</td>
             </tr>
-
             <tr>
                 <td class="label">Tanggal Ambil Oleh Admin</td>
                 <td>: {{ now()->format('d-m-Y') }}</td>
             </tr>
-
         </table>
     </div>
 
-    <!-- PRODUK -->
     <table class="product-table">
-
         <thead>
             <tr>
                 <th>Nama Produk</th>
                 <th width="80">Deskripsi</th>
                 <th width="80">Qty</th>
+                <th width="120">Ongkir</th>
                 <th width="140">Harga</th>
             </tr>
         </thead>
-
         <tbody>
-            @foreach($po->detail as $d)
+            @foreach($po->detail as $index => $d)
             <tr>
                 <td>{{ $d->produk }}</td>
-                <td>{{ $d->deskripsi ?: '-' }}</td>
+                <td class="text-center">{{ $d->deskripsi ?: '-' }}</td>
                 <td class="text-center">{{ $d->qty }}</td>
+                @if($index == 0)
+                    <td class="text-center" rowspan="{{ $po->detail->count() }}">
+                        Rp {{ number_format($po->ongkir ?? 0, 0, ',', '.') }}
+                    </td>
+                @endif
                 <td class="text-center">
-                    Rp {{ number_format($d->subtotal,0,',','.') }}
+                    Rp {{ number_format($d->subtotal, 0, ',', '.') }}
                 </td>
             </tr>
             @endforeach
         </tbody>
-
         <tfoot>
             <tr class="total-row">
-                <td colspan="3" class="text-right">TOTAL</td>
+                <td colspan="4" class="text-right">TOTAL</td>
                 <td class="text-center">
                     Rp {{ number_format($po->total,0,',','.') }}
                 </td>
