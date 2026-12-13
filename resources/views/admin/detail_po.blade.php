@@ -197,7 +197,7 @@
                                     <th width="150">Kode PO</th>
                                     <th width="150">Customer</th>
                                     <th width="150">Produk</th>
-                                    <th>Deskripsi Produksi</th>
+                                    <th>Deskripsi Produk</th>
                                     <th class="text-center" width="50">Jml</th>
                                     <th class="text-center" width="100">Qty</th>
                                     <th width="130">Estimasi</th>

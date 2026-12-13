@@ -7,7 +7,6 @@
         *{
             box-sizing:border-box;
         }
-
         body{
             font-family: Arial, Helvetica, sans-serif;
             color:#222;
@@ -275,7 +274,30 @@
         </tfoot>
     </table>
 </div>
+<table style="width:100%; margin-top:90px; border-collapse:collapse; page-break-inside:avoid;">
+    <tr>
+        <td style="width:50%; text-align:center; vertical-align:top;">
+            Penerima
+        </td>
+        <td style="width:50%; text-align:center; vertical-align:top;">
+            Hormat Kami,
+        </td>
+    </tr>
 
+    <tr>
+        <td style="height:100px;"></td>
+        <td style="height:100px;"></td>
+    </tr>
+
+    <tr>
+        <td style="text-align:center;">
+            (................................)
+        </td>
+        <td style="text-align:center;">
+            (................................)
+        </td>
+    </tr>
+</table>
 <script>
 window.onload = function () {
     window.print();
