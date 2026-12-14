@@ -8,7 +8,7 @@
                 Edit Purchase Order
             </h2>
             <p style="color:#777;margin:0;">
-                Perbarui data PO selama status masih Pending.
+                Perbarui data PO.
             </p>
         </div>
         <div class="d-flex" style="gap:10px;">
@@ -167,17 +167,11 @@
                             <label class="label-custom">
                                 HPP Estimasi Admin
                             </label>
-                            @if($po->status == 'Pending')
-                                <input type="text"
-                                       name="hpp_estimasi_admin[]"
-                                       class="form-control input-custom rupiah"
-                                       value="{{ $detail->hpp_estimasi_admin ? number_format($detail->hpp_estimasi_admin,0,',','.') : '' }}"                                       oninput="formatRupiah(this)">
-                            @else
-                                <input type="text"
-                                       class="form-control readonly-input"
-                                       value="Rp {{ number_format($detail->hpp_estimasi_admin ?? 0,0,',','.') }}"
-                                       readonly>
-                            @endif
+                            <input type="text"
+                                    name="hpp_estimasi_admin[]"
+                                    class="form-control input-custom rupiah"
+                                    value="{{ $detail->hpp_estimasi_admin ? number_format($detail->hpp_estimasi_admin, 0, ',', '.') : '' }}"
+                                    oninput="formatRupiah(this)">
                         </div>
 
                         <div class="col-md-3 mb-3">
@@ -227,84 +221,59 @@
                         <label class="label-custom">
                             DP Customer
                         </label>
-                        @if($po->status == 'Pending')
-                            <input type="text"
-                                   name="dp"
-                                   class="form-control input-custom rupiah"
-                                   value="{{ $po->dp ? number_format($po->dp,0,',','.') : '' }}"
-                                   oninput="formatRupiah(this)">
-                        @else
-                            <div class="readonly-input p-3">
-                                Rp {{ number_format($po->dp ?? 0,0,',','.') }}
-                            </div>
-                        @endif
+                        <input type="text"
+                                name="dp"
+                                class="form-control input-custom rupiah"
+                                value="{{ $po->dp ? number_format($po->dp, 0, ',', '.') : '' }}"
+                                oninput="formatRupiah(this)">
                     </div>
                     <div class="mb-3">
                         <label class="label-custom">
                             <i class="fas fa-truck mr-1 text-primary"></i>
                             Ongkir
                         </label>
-                        @if($po->status == 'Pending')
-                            <input type="text"
+                        <input type="text"
                                 name="ongkir"
                                 class="form-control input-custom rupiah"
-                                value="{{ $po->ongkir ? number_format($po->ongkir,0,',','.') : '' }}"
+                                value="{{ $po->ongkir ? number_format($po->ongkir, 0, ',', '.') : '' }}"
                                 placeholder="Masukkan biaya ongkir"
                                 oninput="formatRupiah(this)">
-                        @else
-                            <div class="readonly-input p-3">
-                                Rp {{ number_format($po->ongkir ?? 0,0,',','.') }}
-                            </div>
-                        @endif
                     </div>
                     <div class="mb-3">
                         <label class="label-custom">
                             Metode Pembayaran
                         </label>
-                        @if($po->status == 'Pending')
-                            <select name="metode_pembayaran"
-                                    class="form-control input-custom">
-                                <option value="Tunai"
-                                    {{ $po->metode_pembayaran == 'Tunai' ? 'selected':'' }}>
-                                    Tunai
-                                </option>
-                                <option value="Transfer Bank"
-                                    {{ $po->metode_pembayaran == 'Transfer Bank' ? 'selected':'' }}>
-                                    Transfer Bank
-                                </option>
-                                <option value="QRIS"
-                                    {{ $po->metode_pembayaran == 'QRIS' ? 'selected':'' }}>
-                                    QRIS
-                                </option>
-                            </select>
-                        @else
-                            <div class="readonly-input p-3">
-                                {{ $po->metode_pembayaran ?? '-' }}
-                            </div>
-                        @endif
+                        <select name="metode_pembayaran"
+                            class="form-control input-custom">
+                            <option value="Tunai"
+                                {{ $po->metode_pembayaran == 'Tunai' ? 'selected':'' }}>
+                                Tunai
+                            </option>
+                            <option value="Transfer Bank"
+                                {{ $po->metode_pembayaran == 'Transfer Bank' ? 'selected':'' }}>
+                                Transfer Bank
+                            </option>
+                            <option value="QRIS"
+                                {{ $po->metode_pembayaran == 'QRIS' ? 'selected':'' }}>
+                                QRIS
+                            </option>
+                        </select>
                     </div>
                     <div class="mb-3">
                         <label class="label-custom">
                             Status Pembayaran
                         </label>
-                        @if($po->status == 'Pending')
-                            <select name="status_pembayaran"
-                                    class="form-control input-custom">
-                                <option value="DP"
-                                    {{ $po->status_pembayaran == 'DP' ? 'selected' : '' }}>
-                                    DP
-                                </option>
-                                <option value="Lunas"
-                                    {{ $po->status_pembayaran == 'Lunas' ? 'selected' : '' }}>
-                                    Lunas
-                                </option>
-                            </select>
-                        @else
-                            <input type="text"
-                                   class="form-control readonly-input"
-                                   value="{{ $po->status_pembayaran ?? '-' }}"
-                                   readonly>
-                        @endif
+                        <select name="status_pembayaran"
+                            class="form-control input-custom">
+                            <option value="DP"
+                                {{ $po->status_pembayaran == 'DP' ? 'selected' : '' }}>
+                                DP
+                            </option>
+                            <option value="Lunas"
+                                {{ $po->status_pembayaran == 'Lunas' ? 'selected' : '' }}>
+                                Lunas
+                            </option>
+                        </select>
                     </div>
 
                     <div class="mb-3">

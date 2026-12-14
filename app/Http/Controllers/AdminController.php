@@ -1506,26 +1506,12 @@ public function barangmasukupdate(Request $request, $id)
     {
         $po = Po::with('detail')->findOrFail($id);
 
-        if ($po->status != 'Pending') {
-            return back()->with(
-                'error',
-                'PO hanya bisa diedit saat status Pending'
-            );
-        }
-
         return view('admin.edit_po', compact('po'));
     }
 
     public function poUpdate(Request $request, $id)
     {
         $po = Po::with('detail')->findOrFail($id);
-
-        // Admin hanya bisa edit saat status Pending
-        if ($po->status != 'Pending') {
-            return redirect('admin/po')
-                ->with('error', 'PO tidak bisa diedit karena status bukan Pending');
-        }
-
         $request->validate([
             'customer' => 'required|string',
             'no_hp' => 'required|regex:/^[0-9]+$/|digits_between:10,15',

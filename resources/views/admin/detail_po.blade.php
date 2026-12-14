@@ -336,13 +336,11 @@
                                     </td> 
                                     <td>
                                         <div class="d-flex flex-column" style="gap:5px; min-width:100px;">
-                                            {{-- Tombol Edit hanya untuk Pending --}}
-                                            @if($item->status == 'Pending')
-                                                <a href="{{ url('admin/po/edit/'.$item->id) }}"
-                                                    class="btn btn-warning btn-sm">
-                                                    <i class="fas fa-edit mr-1"></i> Edit
-                                                </a>
-                                            @endif
+                                            {{-- Tombol Edit untuk semua status --}}
+                                            <a href="{{ url('admin/po/edit/'.$item->id) }}"
+                                                class="btn btn-warning btn-sm">
+                                                <i class="fas fa-edit mr-1"></i> Edit
+                                            </a>
                                             {{-- Tombol Ubah Status untuk Diambil --}}
                                             @if($item->status == 'Diambil')
                                                 <form id="form-kirim-{{ $item->id }}"
